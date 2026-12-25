@@ -1,0 +1,221 @@
+<div class="page-header">
+  <div class="booking-movie-head">
+    <img class="booking-movie-thumb"
+         ng-if="vm.showtime"
+         ng-src="{{ vm.posterForShowtime() }}"
+         poster-fallback="{{ vm.fallbackPosterForShowtime() }}"
+         alt="Poster {{ vm.showtime.movieTitle }}" />
+    <div>
+      <div class="page-kicker">
+        <a href="#!/" style="color:var(--text-muted);">← Quay lại danh sách phim</a>
+        &nbsp;&middot;&nbsp; Sơ đồ ghế &amp; Thanh toán
+      </div>
+      <h1 class="page-title">{{ vm.showtime ? vm.showtime.movieTitle : ('Suất Chiếu #' + vm.showtimeId) }}</h1>
+      <p class="page-subtitle" ng-if="vm.showtime">
+        {{ vm.showtime.auditoriumName || ('Phòng #' + vm.showtime.auditoriumId) }}
+        &middot; <span class="mono">{{ vm.showtime.startTime | vnDateTime }}</span>
+        &middot; Giá gốc: <strong class="mono" style="color:var(--accent-gold-bright);">{{ vm.showtime.basePrice | vnd }}</strong>
+      </p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm" ng-click="vm.loadSeatMap()">
+    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+    Làm mới sơ đồ ghế
+  </button>
+</div>
+
+<div class="alert-box alert-error" ng-if="vm.error">{{ vm.error }}</div>
+
+<div class="booking-layout">
+  <!-- LEFT: INTERACTIVE 10x10 CURVED CINEMA SEAT MAP -->
+  <div class="surface-card">
+    <div class="screen-wrap">
+      <div class="cinema-screen" aria-hidden="true"></div>
+      <div class="screen-label">Màn Hình Chiếu Phim</div>
+    </div>
+
+    <div class="empty-state" ng-if="vm.loading">
+      <span class="spinner"></span>
+      <div style="margin-top:10px;">Đang tải sơ đồ ghế &amp; tính giá động từ SQL Server...</div>
+    </div>
+
+    <div class="seat-map-scroll" ng-if="!vm.loading && vm.rows.length > 0">
+      <div class="seat-map" role="grid" aria-label="Sơ đồ ghế phòng chiếu">
+        <div class="seat-row" ng-repeat="row in vm.rows track by row.letter" role="row">
+          <span class="row-label mono">{{ row.letter }}</span>
+
+          <button type="button"
+                  class="seat-btn type-{{ seat.seatType }} status-{{ seat.bookingStatus }}"
+                  ng-class="{ 'is-selected': vm.isSelected(seat) }"
+                  ng-repeat="seat in row.seats track by seat.seatId"
+                  ng-disabled="seat.bookingStatus !== 'Available' || !!vm.holdResult"
+                  ng-click="vm.toggleSeat(seat)"
+                  title="{{ seat.seatCode }} ({{ seat.seatType }}) - {{ seat.finalPrice | vnd }} - {{ seat.bookingStatus }}">
+            {{ seat.seatCode }}
+          </button>
+
+          <span class="row-label mono">{{ row.letter }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="seat-legend">
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-normal-bg);border-color:var(--seat-normal-border);"></span>
+        Ghế Thường (A–F)
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-vip-bg);border-color:var(--seat-vip-border);"></span>
+        Ghế VIP (G–I &middot; ×1.3)
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-couple-bg);border-color:var(--seat-couple-border);width:24px;"></span>
+        Ghế Đôi (J &middot; ×1.8)
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-selected-bg);border-color:var(--seat-selected-border);"></span>
+        Đang chọn
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-holding-bg);border-color:var(--seat-holding-border);"></span>
+        Đang giữ (10p)
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:var(--seat-sold-bg);border-color:var(--seat-sold-border);"></span>
+        Đã bán
+      </span>
+    </div>
+  </div>
+
+  <!-- RIGHT: CHECKOUT / HOLD / PAYMENT / PDF PANEL -->
+  <aside class="surface-card sticky-panel">
+    <h2 style="margin:0 0 14px;font-size:1.15rem;font-weight:700;">Thông Tin Đặt Vé</h2>
+
+    <!-- GUEST / ROLE NOTICE -->
+    <div class="alert-box alert-info" ng-if="!vm.currentUser()">
+      Bạn đang xem ở chế độ khách. Hãy <a href="#!/login" style="text-decoration:underline;font-weight:700;">đăng nhập</a> để giữ ghế và thanh toán.
+    </div>
+    <div class="alert-box alert-error" ng-if="vm.currentUser() && !vm.canBook()">
+      Tài khoản <strong>Manager</strong> chỉ có quyền quản lý phim/suất chiếu/báo cáo, không đặt vé. Hãy đăng nhập <strong>Customer</strong>, <strong>Staff</strong> hoặc <strong>Admin</strong>.
+    </div>
+
+    <!-- STEP 1: SELECT & HOLD SEATS -->
+    <div ng-if="!vm.holdResult">
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Ghế đã chọn</span>
+        <strong class="mono">{{ vm.selectedSeats.length > 0 ? vm.selectedSeatCodes() : 'Chưa chọn ghế' }}</strong>
+      </div>
+
+      <div ng-if="vm.selectedSeats.length > 0" style="margin:10px 0;display:flex;flex-direction:column;gap:6px;">
+        <div class="summary-row" style="padding:6px 10px;border-radius:8px;background:var(--bg-input);" ng-repeat="s in vm.selectedSeats track by s.seatId">
+          <span>
+            <strong class="mono">{{ s.seatCode }}</strong>
+            <span style="color:var(--text-muted);font-size:12px;">({{ s.seatType }})</span>
+          </span>
+          <span class="mono" style="color:var(--accent-gold-bright);">{{ s.finalPrice | vnd }}</span>
+        </div>
+      </div>
+
+      <hr class="summary-divider" />
+
+      <div class="summary-row">
+        <span style="font-weight:600;">Tổng tạm tính</span>
+        <span class="total-price mono">{{ vm.totalSelectedPrice() | vnd }}</span>
+      </div>
+
+      <button type="button"
+              class="btn btn-primary btn-lg btn-block"
+              style="margin-top:16px;"
+              ng-disabled="vm.selectedSeats.length === 0 || vm.holding"
+              ng-click="vm.holdSeats()">
+        <span class="spinner" ng-if="vm.holding"></span>
+        <span>{{ vm.holding ? 'Đang khóa ghế...' : 'Bước 1: Giữ Ghế (10 Phút)' }}</span>
+      </button>
+    </div>
+
+    <!-- STEP 2: HELD -> PAYMENT -->
+    <div ng-if="vm.holdResult && !vm.paymentDone">
+      <div class="countdown-banner">
+        <span style="font-size:13px;font-weight:600;">Thời gian giữ ghế còn lại</span>
+        <strong class="mono" style="font-size:1.25rem;">{{ vm.formattedCountdown() }}</strong>
+      </div>
+
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Mã đơn (ReservationId)</span>
+      </div>
+      <div class="mono" style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:var(--bg-input);word-break:break-all;margin-bottom:10px;color:var(--accent-gold-bright);">
+        {{ vm.holdResult.reservationId }}
+      </div>
+
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Ghế đang giữ</span>
+        <strong class="mono">{{ vm.holdResult.seatCodes.join(', ') }}</strong>
+      </div>
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Tổng thanh toán</span>
+        <strong class="total-price mono" style="font-size:1.4rem;">{{ vm.holdResult.totalAmount | vnd }}</strong>
+      </div>
+
+      <hr class="summary-divider" />
+
+      <div class="form-label" style="margin-bottom:8px;">Chọn phương thức thanh toán</div>
+      <div class="payment-methods">
+        <button type="button"
+                class="pay-option"
+                ng-repeat="m in vm.paymentMethods"
+                ng-class="{ active: vm.paymentForm.paymentMethod === m }"
+                ng-click="vm.paymentForm.paymentMethod = m">
+          {{ m }}
+        </button>
+      </div>
+
+      <div class="form-field" style="margin-bottom:16px;">
+        <label class="form-label">Mã giao dịch (TransactionId — duy nhất)</label>
+        <input type="text" class="form-control mono" ng-model="vm.paymentForm.transactionId" />
+      </div>
+
+      <button type="button"
+              class="btn btn-gold btn-lg btn-block"
+              ng-disabled="vm.paying || vm.secondsLeft === 0"
+              ng-click="vm.confirmPayment()">
+        <span class="spinner" ng-if="vm.paying"></span>
+        <span>{{ vm.paying ? 'Đang xác nhận thanh toán...' : 'Bước 2: Thanh Toán & Sinh Mã QR' }}</span>
+      </button>
+    </div>
+
+    <!-- STEP 3: PAID -> DOWNLOAD PDF -->
+    <div ng-if="vm.holdResult && vm.paymentDone">
+      <div class="alert-box alert-success">
+        <strong>Thanh toán thành công!</strong> Vé đã được phát hành kèm mã QR SHA-256 và hóa đơn VAT 8%.
+      </div>
+
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Ghế đã mua</span>
+        <strong class="mono">{{ vm.holdResult.seatCodes.join(', ') }}</strong>
+      </div>
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Phương thức</span>
+        <strong>{{ vm.paymentForm.paymentMethod }}</strong>
+      </div>
+      <div class="summary-row">
+        <span style="color:var(--text-muted);">Mã đơn</span>
+      </div>
+      <div class="mono" style="font-size:11.5px;padding:8px 10px;border-radius:8px;background:var(--bg-input);word-break:break-all;margin-bottom:16px;">
+        {{ vm.holdResult.reservationId }}
+      </div>
+
+      <button type="button"
+              class="btn btn-primary btn-lg btn-block"
+              ng-disabled="vm.downloadingPdf"
+              ng-click="vm.downloadPdf()">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        {{ vm.downloadingPdf ? 'Đang xuất file PDF...' : 'Tải Vé & Hóa Đơn PDF (QuestPDF)' }}
+      </button>
+
+      <button type="button" class="btn btn-secondary btn-block" style="margin-top:10px;" ng-click="vm.startNewBooking()">
+        Đặt thêm vé cho suất này
+      </button>
+    </div>
+  </aside>
+</div>

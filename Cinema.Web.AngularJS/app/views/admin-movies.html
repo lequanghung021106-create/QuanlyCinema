@@ -1,0 +1,117 @@
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Quản trị nội dung &middot; Admin &amp; Manager</div>
+    <h1 class="page-title">Quản Lý Phim</h1>
+    <p class="page-subtitle">
+      Thêm hoặc cập nhật phim sẽ tự động xóa bộ nhớ đệm (<code>IMemoryCache</code>) trên Backend.
+      <span ng-if="!vm.isAdmin" style="color:var(--accent-gold-bright);">Lưu ý: Vai trò Manager được Thêm/Sửa phim; quyền Xóa thuộc về Admin.</span>
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" ng-click="vm.openCreate()">+ Thêm Phim Mới</button>
+</div>
+
+<form class="filter-bar" style="grid-template-columns:1fr auto;" ng-submit="vm.load()">
+  <input type="text" class="form-control" ng-model="vm.keyword" placeholder="Tìm nhanh theo tên phim..." />
+  <button type="submit" class="btn btn-secondary">Tìm kiếm</button>
+</form>
+
+<div class="empty-state" ng-if="vm.loading"><span class="spinner"></span></div>
+
+<div class="table-wrap" ng-if="!vm.loading">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Poster</th>
+        <th>Tên Phim</th>
+        <th>Thể Loại</th>
+        <th>Thời Lượng</th>
+        <th>Nhãn</th>
+        <th>Khởi Chiếu</th>
+        <th>Trạng Thái</th>
+        <th style="text-align:right;">Thao Tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="m in vm.movies track by m.id">
+        <td class="mono">{{ m.id }}</td>
+        <td>
+          <img class="admin-poster-thumb"
+               ng-src="{{ vm.posterFor(m) }}"
+               poster-fallback="{{ vm.fallbackPosterFor(m) }}"
+               alt="{{ m.title }}" />
+        </td>
+        <td>
+          <strong>{{ m.title }}</strong>
+          <div style="font-size:12px;color:var(--text-muted);">{{ m.language }}</div>
+        </td>
+        <td>{{ m.genre }}</td>
+        <td class="mono">{{ m.duration }} phút</td>
+        <td><span class="rating-pill rating-{{ m.rating }}">{{ m.rating }}</span></td>
+        <td class="mono" style="font-size:12.5px;">{{ m.releaseDate | vnDate }}</td>
+        <td><span class="status-pill status-{{ m.status }}">{{ m.status }}</span></td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="vm.openEdit(m)">Sửa</button>
+          <button type="button" class="btn btn-danger btn-sm" ng-if="vm.isAdmin" ng-click="vm.remove(m)">Xóa</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MODAL CREATE / EDIT MOVIE -->
+<div class="modal-backdrop" ng-if="vm.showModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ vm.isEdit ? ('Cập Nhật Phim #' + vm.form.id) : 'Thêm Phim Mới' }}</h2>
+      <button type="button" class="btn btn-ghost btn-sm" ng-click="vm.closeModal()">✕</button>
+    </div>
+
+    <form ng-submit="vm.save()" class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Tên phim</label>
+        <input type="text" class="form-control" ng-model="vm.form.title" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Thể loại</label>
+        <select class="form-control" ng-model="vm.form.genre">
+          <option ng-repeat="g in vm.genres" value="{{ g }}">{{ g }}</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Thời lượng (phút, 1–600)</label>
+        <input type="number" class="form-control mono" min="1" max="600" ng-model="vm.form.duration" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Phân loại độ tuổi</label>
+        <select class="form-control" ng-model="vm.form.rating">
+          <option ng-repeat="r in vm.ratings" value="{{ r }}">{{ r }}</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Ngôn ngữ</label>
+        <input type="text" class="form-control" ng-model="vm.form.language" placeholder="Tiếng Việt / Vietsub" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Ngày khởi chiếu</label>
+        <input type="date" class="form-control mono" ng-model="vm.form.releaseDateObj" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Trạng thái</label>
+        <select class="form-control" ng-model="vm.form.status">
+          <option ng-repeat="st in vm.statuses" value="{{ st }}">{{ st }}</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Link ảnh Poster (để trống sẽ tự động dùng bộ ảnh Poster có sẵn)</label>
+        <input type="url" class="form-control" ng-model="vm.form.posterUrl" placeholder="https://..." />
+      </div>
+      <div class="form-field full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" ng-click="vm.closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary" ng-disabled="vm.saving">
+          {{ vm.saving ? 'Đang lưu...' : (vm.isEdit ? 'Lưu Thay Đổi' : 'Thêm Phim') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

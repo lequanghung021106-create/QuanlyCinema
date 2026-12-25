@@ -1,0 +1,149 @@
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Tiện ích vé điện tử</div>
+    <h1 class="page-title">In Vé PDF, Đổi Ghế &amp; Hoàn Vé</h1>
+    <p class="page-subtitle">
+      Hỗ trợ tra cứu &amp; tải vé PDF chuẩn QuestPDF bằng bất kỳ mã nào (<code>HoaDon.Id</code>, <code>ReservationId</code> hoặc <code>TicketId</code>), đổi ghế và hoàn vé theo chính sách tự động của SQL Server.
+    </p>
+  </div>
+</div>
+
+<!-- RECENT LOCAL BOOKINGS -->
+<section class="surface-card" style="margin-bottom:24px;" ng-if="vm.history.length > 0">
+  <h2 style="margin:0 0 14px;font-size:1.05rem;font-weight:700;">Đơn Đặt Vé Gần Đây Trên Trình Duyệt Này</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Phim / Suất</th>
+          <th>Ghế</th>
+          <th>Mã Đơn (ReservationId)</th>
+          <th>Tổng Tiền</th>
+          <th>Trạng Thái</th>
+          <th style="text-align:right;">Tác Vụ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="item in vm.history track by $index">
+          <td>
+            <strong>{{ item.movieTitle }}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">{{ item.auditoriumName }} &middot; {{ item.startTime | vnDateTime }}</div>
+          </td>
+          <td class="mono">{{ item.seats }}</td>
+          <td class="mono" style="font-size:12px;">{{ item.reservationId }}</td>
+          <td class="mono" style="color:var(--accent-gold-bright);">{{ item.totalAmount | vnd }}</td>
+          <td><span class="status-pill status-{{ item.status }}">{{ item.status }}</span></td>
+          <td style="text-align:right;">
+            <button type="button" class="btn btn-primary btn-sm" ng-click="vm.useReservationId(item.reservationId)">
+              Tải PDF
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ACTION TABS -->
+<div class="pill-tabs">
+  <button type="button" class="pill-tab" ng-class="{ active: vm.activeTab === 'pdf' }" ng-click="vm.activeTab = 'pdf'">
+    Xuất Vé / Hóa Đơn PDF
+  </button>
+  <button type="button" class="pill-tab" ng-class="{ active: vm.activeTab === 'change' }" ng-click="vm.activeTab = 'change'">
+    Đổi Ghế
+  </button>
+  <button type="button" class="pill-tab" ng-class="{ active: vm.activeTab === 'refund' }" ng-click="vm.activeTab = 'refund'">
+    Hoàn Vé Tự Động
+  </button>
+</div>
+
+<!-- TAB 1: EXPORT PDF -->
+<section class="surface-card" ng-if="vm.activeTab === 'pdf'">
+  <h2 style="margin:0 0 8px;font-size:1.15rem;">Xuất File Vé &amp; Hóa Đơn PDF (QuestPDF)</h2>
+  <p style="margin:0 0 18px;color:var(--text-muted);font-size:14px;">
+    Nhập <strong>ReservationId</strong>, <strong>TicketId</strong> hoặc <strong>HoaDonId</strong> (định dạng GUID). Nếu không tồn tại, API sẽ trả về <code>404 Not Found</code> kèm thông báo rõ ràng.
+  </p>
+
+  <form ng-submit="vm.downloadPdf()" class="form-grid">
+    <div class="form-field full">
+      <label class="form-label">Mã Hóa Đơn / Mã Đơn Đặt Vé / Mã Vé (GUID)</label>
+      <input type="text" class="form-control mono" ng-model="vm.pdfForm.targetId" placeholder="vd: 8a1f3c2e-..." required />
+    </div>
+    <div class="form-field full">
+      <button type="submit" class="btn btn-primary" ng-disabled="vm.busy">
+        <span class="spinner" ng-if="vm.busy"></span>
+        <span>{{ vm.busy ? 'Đang tạo PDF...' : 'Tải File PDF Ngay' }}</span>
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- TAB 2: CHANGE SEAT -->
+<section class="surface-card" ng-if="vm.activeTab === 'change'">
+  <h2 style="margin:0 0 8px;font-size:1.15rem;">Đổi Ghế Cho Vé Đã Mua</h2>
+  <p style="margin:0 0 18px;color:var(--text-muted);font-size:14px;">
+    Bạn có thể nhập ID suất chiếu ở khung hỗ trợ bên dưới để xem danh sách <code>SeatId</code> đang trống rồi chọn ghế mới.
+  </p>
+
+  <div class="form-grid" style="margin-bottom:20px;padding:16px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);">
+    <div class="form-field">
+      <label class="form-label">Hỗ trợ tra ghế trống theo ShowtimeId</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" class="form-control mono" ng-model="vm.changeForm.helperShowtimeId" placeholder="vd: 1" />
+        <button type="button" class="btn btn-secondary" ng-click="vm.loadHelperSeats()">Tra ghế trống</button>
+      </div>
+    </div>
+    <div class="form-field" ng-if="vm.availableSeats.length > 0">
+      <label class="form-label">Chọn ghế trống ({{ vm.availableSeats.length }} ghế)</label>
+      <select class="form-control mono" ng-model="vm.changeForm.newSeatId">
+        <option value="">-- Chọn ghế --</option>
+        <option ng-repeat="s in vm.availableSeats" value="{{ s.seatId }}">
+          {{ s.seatCode }} ({{ s.seatType }}) - SeatId: {{ s.seatId }} - {{ s.finalPrice | vnd }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <form ng-submit="vm.submitChangeSeat()" class="form-grid">
+    <div class="form-field">
+      <label class="form-label">Mã Vé (TicketId — GUID)</label>
+      <input type="text" class="form-control mono" ng-model="vm.changeForm.ticketId" placeholder="Nhập TicketId..." required />
+    </div>
+    <div class="form-field">
+      <label class="form-label">Mã Ghế Mới (NewSeatId — số nguyên)</label>
+      <input type="number" class="form-control mono" ng-model="vm.changeForm.newSeatId" placeholder="vd: 45" required />
+    </div>
+    <div class="form-field full">
+      <button type="submit" class="btn btn-gold" ng-disabled="vm.busy">Xác Nhận Đổi Ghế</button>
+    </div>
+  </form>
+</section>
+
+<!-- TAB 3: REFUND -->
+<section class="surface-card" ng-if="vm.activeTab === 'refund'">
+  <h2 style="margin:0 0 8px;font-size:1.15rem;">Hoàn Vé Theo Chính Sách Thời Gian</h2>
+  <div class="alert-box alert-info">
+    <strong>Quy định hoàn tiền tự động (<code>sp_RefundTicket</code>):</strong>
+    Hoàn <strong>100%</strong> nếu hủy trước giờ chiếu &ge; 24 giờ &middot; Hoàn <strong>70%</strong> nếu hủy trước từ 2 đến 24 giờ &middot; Không hỗ trợ hoàn trong vòng 2 giờ sát giờ chiếu hoặc vé đã Check-in.
+  </div>
+
+  <form ng-submit="vm.submitRefund()" class="form-grid">
+    <div class="form-field">
+      <label class="form-label">Mã Vé (TicketId — GUID)</label>
+      <input type="text" class="form-control mono" ng-model="vm.refundForm.ticketId" placeholder="Nhập TicketId cần hoàn..." required />
+    </div>
+    <div class="form-field">
+      <label class="form-label">Lý do hoàn vé</label>
+      <input type="text" class="form-control" ng-model="vm.refundForm.reason" required />
+    </div>
+    <div class="form-field full">
+      <button type="submit" class="btn btn-danger" ng-disabled="vm.busy">Thực Hiện Hoàn Vé</button>
+    </div>
+  </form>
+
+  <div class="alert-box alert-success" style="margin-top:18px;" ng-if="vm.refundResult">
+    <strong>Kết quả hoàn vé:</strong>
+    Tỷ lệ hoàn: <strong class="mono">{{ (vm.refundResult.refundRate || vm.refundResult.RefundRate || 0) * 100 }}%</strong>
+    &middot; Số tiền hoàn lại: <strong class="mono">{{ (vm.refundResult.refundAmount || vm.refundResult.RefundAmount || 0) | vnd }}</strong>
+  </div>
+</section>

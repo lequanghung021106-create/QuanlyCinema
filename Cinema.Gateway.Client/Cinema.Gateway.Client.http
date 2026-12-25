@@ -1,0 +1,6 @@
+@Cinema.Gateway.Client_HostAddress = http://localhost:5044
+
+GET {{Cinema.Gateway.Client_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,340 @@
+{
+  "Routes": [
+    {
+      "DownstreamPathTemplate": "/api/Phim",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/phim",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/Phim/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/phim/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/PhongChieu",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/phongchieu",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/PhongChieu/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/phongchieu/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/SuatChieu",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/suatchieu",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/SuatChieu/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/suatchieu/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/NguoiDung",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/nguoidung",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/NguoiDung/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/nguoidung/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/DatVe",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/datve",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/DatVe/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/datve/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/HoaDon",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/hoadon",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/HoaDon/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/hoadon/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/VaiTro",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/vaitro",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/VaiTro/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/vaitro/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/BaoCao",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/baocao",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/BaoCao/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/admin/baocao/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "SwaggerKey": "admin"
+    },
+    {
+      "DownstreamPathTemplate": "/api/Phim",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/phim",
+      "UpstreamHttpMethod": [ "GET" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/Phim/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/phim/{everything}",
+      "UpstreamHttpMethod": [ "GET" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/SuatChieu",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/suatchieu",
+      "UpstreamHttpMethod": [ "GET" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/SuatChieu/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/suatchieu/{everything}",
+      "UpstreamHttpMethod": [ "GET" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/DatVe",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/datve",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/DatVe/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/datve/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/api/NguoiDung/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/client/nguoidung/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "SwaggerKey": "client"
+    },
+    {
+      "DownstreamPathTemplate": "/health",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "apicinema",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/health",
+      "UpstreamHttpMethod": [ "GET" ]
+    }
+  ],
+  "SwaggerEndPoints": [
+    {
+      "Key": "admin",
+      "Config": [
+        {
+          "Name": "Cinema Admin Gateway",
+          "Version": "v1",
+          "Url": "http://apicinema:8080/swagger/v1/swagger.json"
+        }
+      ]
+    },
+    {
+      "Key": "client",
+      "Config": [
+        {
+          "Name": "Cinema Client Gateway",
+          "Version": "v1",
+          "Url": "http://apicinema:8080/swagger/v1/swagger.json"
+        }
+      ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:8081"
+  }
+}

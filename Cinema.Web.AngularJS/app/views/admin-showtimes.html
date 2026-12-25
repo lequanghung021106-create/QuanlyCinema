@@ -1,0 +1,102 @@
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Lập lịch chiếu &middot; Admin &amp; Manager</div>
+    <h1 class="page-title">Quản Lý Suất Chiếu</h1>
+    <p class="page-subtitle">
+      SQL Trigger <code>trg_Showtimes_NoOverlap</code> tự động ngăn chặn xếp 2 suất chiếu trùng giờ trong cùng một phòng và trả về <code>400 Bad Request</code> rõ ràng.
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" ng-click="vm.openCreate()">+ Lên Lịch Suất Chiếu</button>
+</div>
+
+<div class="filter-bar" style="grid-template-columns:1fr auto;">
+  <select class="form-control" ng-model="vm.filterMovieId" ng-change="vm.loadShowtimesOnly()">
+    <option value="">Tất cả phim ({{ vm.showtimes.length }} suất)</option>
+    <option ng-repeat="m in vm.movies" value="{{ m.id }}">{{ m.title }} ({{ m.duration }}p)</option>
+  </select>
+  <button type="button" class="btn btn-secondary" ng-click="vm.loadShowtimesOnly()">Làm mới</button>
+</div>
+
+<div class="empty-state" ng-if="vm.loading"><span class="spinner"></span></div>
+
+<div class="table-wrap" ng-if="!vm.loading">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Phim</th>
+        <th>Phòng Chiếu</th>
+        <th>Bắt Đầu</th>
+        <th>Kết Thúc</th>
+        <th>Giá Gốc</th>
+        <th>Trạng Thái</th>
+        <th style="text-align:right;">Thao Tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="s in vm.showtimes | limitTo:60 track by s.id">
+        <td class="mono">{{ s.id }}</td>
+        <td><strong>{{ s.movieTitle || ('Phim #' + s.movieId) }}</strong></td>
+        <td>{{ s.auditoriumName || ('Phòng #' + s.auditoriumId) }}</td>
+        <td class="mono" style="font-size:12.5px;">{{ s.startTime | vnDateTime }}</td>
+        <td class="mono" style="font-size:12.5px;">{{ s.endTime | vnDateTime }}</td>
+        <td class="mono" style="color:var(--accent-gold-bright);">{{ s.basePrice | vnd }}</td>
+        <td><span class="status-pill status-{{ s.status }}">{{ s.status }}</span></td>
+        <td style="text-align:right;white-space:nowrap;">
+          <a href="#!/booking/{{ s.id }}" class="btn btn-ghost btn-sm">Sơ đồ ghế</a>
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="vm.openEdit(s)">Sửa</button>
+          <button type="button" class="btn btn-danger btn-sm" ng-click="vm.remove(s)">Hủy</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MODAL SHOWTIME -->
+<div class="modal-backdrop" ng-if="vm.showModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ vm.isEdit ? ('Cập Nhật Suất #' + vm.form.id) : 'Lên Lịch Suất Chiếu Mới' }}</h2>
+      <button type="button" class="btn btn-ghost btn-sm" ng-click="vm.closeModal()">✕</button>
+    </div>
+
+    <div class="alert-box alert-error" ng-if="vm.modalError">{{ vm.modalError }}</div>
+
+    <form ng-submit="vm.save()" class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Phim</label>
+        <select class="form-control" ng-model="vm.form.movieId" ng-change="vm.autoCalcEndTime()" required>
+          <option ng-repeat="m in vm.movies" value="{{ m.id }}">{{ m.title }} ({{ m.duration }} phút)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Phòng chiếu</label>
+        <select class="form-control" ng-model="vm.form.auditoriumId" required>
+          <option ng-repeat="r in vm.rooms" value="{{ r.id }}">{{ r.name }} ({{ r.totalSeats }} ghế)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Giá gốc (VNĐ)</label>
+        <input type="number" class="form-control mono" min="0" step="5000" ng-model="vm.form.basePrice" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Giờ bắt đầu</label>
+        <input type="datetime-local" class="form-control mono" ng-model="vm.form.startTimeObj" ng-change="vm.autoCalcEndTime()" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Giờ kết thúc (tự cộng thời lượng + 15p)</label>
+        <input type="datetime-local" class="form-control mono" ng-model="vm.form.endTimeObj" required />
+      </div>
+      <div class="form-field full" ng-if="vm.isEdit">
+        <label class="form-label">Trạng thái</label>
+        <select class="form-control" ng-model="vm.form.status">
+          <option ng-repeat="st in vm.statuses" value="{{ st }}">{{ st }}</option>
+        </select>
+      </div>
+      <div class="form-field full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" ng-click="vm.closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary" ng-disabled="vm.saving">{{ vm.saving ? 'Đang lưu...' : 'Lưu Suất Chiếu' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

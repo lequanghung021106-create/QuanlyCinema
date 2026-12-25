@@ -1,0 +1,119 @@
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Quản trị phân quyền &middot; Chỉ Admin</div>
+    <h1 class="page-title">Quản Lý Người Dùng &amp; Vai Trò</h1>
+    <p class="page-subtitle">
+      Khu vực đặc quyền <code>[Authorize(Roles = "Admin")]</code>: quản lý 4 vai trò RBAC và tài khoản người dùng (hỗ trợ tìm kiếm, lọc theo vai trò và xóa mềm).
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" ng-click="vm.openCreate()">+ Thêm Người Dùng</button>
+</div>
+
+<!-- ROLES OVERVIEW -->
+<div class="kpi-grid" ng-if="vm.roles.length > 0">
+  <div class="kpi-card" ng-repeat="r in vm.roles track by r.id">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="role-badge role-{{ r.name }}">{{ r.name }}</span>
+      <span class="mono" style="font-size:12px;color:var(--text-muted);">RoleId #{{ r.id }}</span>
+    </div>
+    <div style="margin-top:10px;font-size:13.5px;color:var(--text-secondary);">{{ r.description || 'Vai trò hệ thống' }}</div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<form class="filter-bar" style="grid-template-columns:1.5fr 1fr auto;" ng-submit="vm.loadUsers(true)">
+  <input type="text" class="form-control" ng-model="vm.filters.keyword" placeholder="Tìm theo họ tên hoặc email..." />
+  <select class="form-control" ng-model="vm.filters.roleId" ng-change="vm.loadUsers(true)">
+    <option value="">Tất cả vai trò</option>
+    <option ng-repeat="r in vm.roles" value="{{ r.id }}">{{ r.name }} — {{ r.description }}</option>
+  </select>
+  <button type="submit" class="btn btn-secondary">Lọc</button>
+</form>
+
+<div class="empty-state" ng-if="vm.loading"><span class="spinner"></span></div>
+
+<div class="table-wrap" ng-if="!vm.loading">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Họ Tên</th>
+        <th>Email</th>
+        <th>Điện Thoại</th>
+        <th>Vai Trò</th>
+        <th>Trạng Thái</th>
+        <th style="text-align:right;">Thao Tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="u in vm.users track by u.id">
+        <td class="mono">{{ u.id }}</td>
+        <td><strong>{{ u.fullName }}</strong></td>
+        <td class="mono" style="font-size:12.5px;">{{ u.email }}</td>
+        <td class="mono" style="font-size:12.5px;">{{ u.phone || '—' }}</td>
+        <td><span class="role-badge role-{{ u.tenVaiTro }}">{{ u.tenVaiTro }}</span></td>
+        <td>
+          <span class="status-pill" ng-class="u.isActive ? 'status-Active' : 'status-Inactive'">
+            {{ u.isActive ? 'Hoạt động' : 'Đã khóa' }}
+          </span>
+        </td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="vm.openEdit(u)">Sửa</button>
+          <button type="button" class="btn btn-danger btn-sm" ng-click="vm.remove(u)">Xóa</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination-bar" ng-if="!vm.loading">
+  <span style="font-size:13px;color:var(--text-muted);">Trang <strong class="mono">{{ vm.filters.page }}</strong> ({{ vm.users.length }} bản ghi)</span>
+  <div style="display:flex;gap:8px;">
+    <button type="button" class="btn btn-secondary btn-sm" ng-disabled="vm.filters.page <= 1" ng-click="vm.prevPage()">← Trang trước</button>
+    <button type="button" class="btn btn-secondary btn-sm" ng-disabled="vm.users.length < vm.filters.pageSize" ng-click="vm.nextPage()">Trang sau →</button>
+  </div>
+</div>
+
+<!-- MODAL USER -->
+<div class="modal-backdrop" ng-if="vm.showModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ vm.isEdit ? ('Cập Nhật Người Dùng #' + vm.form.id) : 'Thêm Người Dùng Mới' }}</h2>
+      <button type="button" class="btn btn-ghost btn-sm" ng-click="vm.closeModal()">✕</button>
+    </div>
+
+    <form ng-submit="vm.save()" class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Họ và tên</label>
+        <input type="text" class="form-control" ng-model="vm.form.fullName" required />
+      </div>
+      <div class="form-field full" ng-if="!vm.isEdit">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" ng-model="vm.form.email" required />
+      </div>
+      <div class="form-field" ng-if="!vm.isEdit">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" class="form-control" ng-model="vm.form.password" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Số điện thoại</label>
+        <input type="text" class="form-control mono" ng-model="vm.form.phone" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Vai trò</label>
+        <select class="form-control" ng-model="vm.form.roleId" required>
+          <option ng-repeat="r in vm.roles" value="{{ r.id }}">{{ r.name }} — {{ r.description }}</option>
+        </select>
+      </div>
+      <div class="form-field" ng-if="vm.isEdit">
+        <label class="form-label">Trạng thái tài khoản</label>
+        <select class="form-control" ng-model="vm.form.isActive" ng-options="opt.val as opt.label for opt in vm.activeOptions">
+        </select>
+      </div>
+      <div class="form-field full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" ng-click="vm.closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary" ng-disabled="vm.saving">{{ vm.saving ? 'Đang lưu...' : 'Lưu Người Dùng' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

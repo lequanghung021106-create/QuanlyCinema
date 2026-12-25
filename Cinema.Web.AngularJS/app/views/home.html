@@ -1,0 +1,218 @@
+<section class="cinema-hero">
+  <div class="hero-grid">
+    <div>
+      <div class="page-kicker">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Trải Nghiệm Điện Ảnh Đỉnh Cao
+      </div>
+      <h1 class="hero-headline">
+        Chọn Ghế Theo Thời Gian Thực,<br />
+        <span>Thanh Toán & Xuất Vé PDF Ngay</span>
+      </h1>
+      <p class="hero-desc">
+        Kết nối trực tiếp với hệ thống <strong>CinemaBooking .NET 8 Web API</strong>: tính giá động theo khung giờ &amp; loại ghế (Thường, VIP, Ghế Đôi), giữ ghế chống trùng bằng khóa giao dịch SQL Server, sinh mã QR check-in và tải vé PDF chuẩn QuestPDF.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary btn-lg" ng-click="vm.scrollToCatalog()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
+          Khám Phá Phim Đang Chiếu
+        </button>
+        <a href="#!/login" class="btn btn-secondary btn-lg">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          Đăng Nhập Demo 4 Vai Trò
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-tile">
+        <div class="stat-tile-value mono">{{ vm.totalRows || 15 }}</div>
+        <div class="stat-tile-label">Tựa phim trong kho</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-value mono">{{ vm.roomCount || 15 }}</div>
+        <div class="stat-tile-label">Phòng chiếu tiêu chuẩn 10×10</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-value mono" style="color:var(--accent-gold-bright);">1.3x / 1.8x</div>
+        <div class="stat-tile-label">Hệ số giá ghế VIP &amp; Ghế Đôi</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-value mono" style="color:var(--status-success);">10 phút</div>
+        <div class="stat-tile-label">Giữ ghế an toàn UPDLOCK</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<section id="movie-catalog">
+  <div class="page-header">
+    <div>
+      <div class="page-kicker">Danh mục phim</div>
+      <h2 class="page-title">Phim Đang Chiếu &amp; Lịch Chiếu</h2>
+    </div>
+    <span style="font-size:13px;color:var(--text-muted);">
+      Hiển thị <strong class="mono" style="color:var(--text-primary);">{{ vm.movies.length }}</strong> / <strong class="mono">{{ vm.totalRows }}</strong> phim
+    </span>
+  </div>
+
+  <form class="filter-bar" ng-submit="vm.loadMovies(true)">
+    <input type="text"
+           class="form-control"
+           ng-model="vm.filters.keyword"
+           placeholder="Tìm theo tên phim (vd: Dune, Lật Mặt, Mai...)" />
+
+    <select class="form-control" ng-model="vm.filters.genre" ng-change="vm.loadMovies(true)">
+      <option value="">Tất cả thể loại</option>
+      <option ng-repeat="g in vm.genres" value="{{ g }}">{{ g }}</option>
+    </select>
+
+    <select class="form-control" ng-model="vm.filters.rating" ng-change="vm.loadMovies(true)">
+      <option value="">Độ tuổi</option>
+      <option ng-repeat="r in vm.ratings" value="{{ r }}">{{ r }}</option>
+    </select>
+
+    <select class="form-control" ng-model="vm.filters.sortBy" ng-change="vm.loadMovies(true)">
+      <option value="Title">Sắp xếp: Tên phim</option>
+      <option value="ReleaseDate">Sắp xếp: Ngày khởi chiếu</option>
+      <option value="Duration">Sắp xếp: Thời lượng</option>
+    </select>
+
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary">Tìm</button>
+      <button type="button" class="btn btn-secondary" ng-click="vm.resetFilters()">Đặt lại</button>
+    </div>
+  </form>
+
+  <!-- ERROR STATE -->
+  <div class="alert-box alert-error" ng-if="vm.error">
+    <strong>Không thể tải dữ liệu:</strong> {{ vm.error }}
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-secondary btn-sm" ng-click="vm.loadMovies(false)">Thử lại</button>
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  <div class="empty-state" ng-if="vm.loading">
+    <span class="spinner"></span>
+    <div style="margin-top:12px;">Đang tải danh sách phim từ APICinema...</div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" ng-if="!vm.loading && !vm.error && vm.movies.length === 0">
+    Không tìm thấy phim phù hợp với bộ lọc hiện tại.
+  </div>
+
+  <!-- MOVIE GRID -->
+  <div class="movie-grid" ng-if="!vm.loading && vm.movies.length > 0">
+    <article class="movie-card" ng-repeat="m in vm.movies track by m.id">
+      <div class="movie-poster poster-genre-{{ m.genre }}">
+        <img ng-src="{{ vm.posterFor(m) }}"
+             poster-fallback="{{ vm.fallbackPosterFor(m) }}"
+             alt="Poster phim {{ m.title }}"
+             loading="lazy" />
+        <div class="movie-poster-overlay"></div>
+
+        <div class="poster-badges">
+          <span class="rating-pill rating-{{ m.rating }}">{{ m.rating || 'P' }}</span>
+          <span class="status-pill status-{{ m.status }}">{{ vm.statusLabel(m.status) }}</span>
+        </div>
+
+        <div class="poster-title-hint">{{ m.genre || 'Cinema' }}</div>
+      </div>
+
+      <div class="movie-body">
+        <h3 class="movie-title">{{ m.title }}</h3>
+        <div class="movie-meta">
+          <span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            <strong class="mono">{{ m.duration }}</strong> phút
+          </span>
+          <span ng-if="m.language">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            {{ m.language }}
+          </span>
+          <span ng-if="m.releaseDate">{{ m.releaseDate | vnDate }}</span>
+        </div>
+
+        <div class="movie-actions">
+          <button type="button" class="btn btn-primary btn-block" ng-click="vm.selectMovie(m)">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path></svg>
+            Chọn Suất Chiếu
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="pagination-bar" ng-if="!vm.loading && vm.totalPages() > 1">
+    <span style="font-size:13px;color:var(--text-muted);">
+      Trang <strong class="mono" style="color:var(--text-primary);">{{ vm.filters.page }}</strong> / <strong class="mono">{{ vm.totalPages() }}</strong>
+    </span>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-secondary btn-sm" ng-disabled="vm.filters.page <= 1" ng-click="vm.prevPage()">← Trang trước</button>
+      <button type="button" class="btn btn-secondary btn-sm" ng-disabled="vm.filters.page >= vm.totalPages()" ng-click="vm.nextPage()">Trang sau →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWTIME DRAWER PANEL -->
+<section id="showtime-section" class="showtime-panel" ng-if="vm.selectedMovie">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+    <div class="showtime-movie-head">
+      <img class="showtime-movie-thumb"
+           ng-src="{{ vm.posterFor(vm.selectedMovie) }}"
+           poster-fallback="{{ vm.fallbackPosterFor(vm.selectedMovie) }}"
+           alt="Poster {{ vm.selectedMovie.title }}" />
+      <div>
+        <div class="page-kicker">Lịch chiếu đang mở bán</div>
+        <h2 class="page-title" style="font-size:1.5rem;">{{ vm.selectedMovie.title }}</h2>
+        <p class="page-subtitle" style="margin-top:4px;">
+          {{ vm.selectedMovie.genre }} &middot; {{ vm.selectedMovie.duration }} phút &middot; Phân loại {{ vm.selectedMovie.rating }} &middot; Chọn một khung giờ để mở sơ đồ ghế 10×10.
+        </p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" ng-click="vm.closeShowtimes()">Đóng ✕</button>
+  </div>
+
+  <div class="pill-tabs" style="margin-top:16px;margin-bottom:0;" ng-if="vm.dateTabs.length > 1">
+    <button type="button" class="pill-tab" ng-class="{ active: vm.selectedDateKey === 'ALL' }" ng-click="vm.setDateFilter('ALL')">
+      Tất cả ngày ({{ vm.showtimes.length }})
+    </button>
+    <button type="button" class="pill-tab mono"
+            ng-repeat="d in vm.dateTabs track by d"
+            ng-class="{ active: vm.selectedDateKey === d }"
+            ng-click="vm.setDateFilter(d)">
+      {{ d | vnDate }}
+    </button>
+  </div>
+
+  <div class="empty-state" style="margin-top:16px;" ng-if="vm.loadingShowtimes">
+    <span class="spinner"></span>
+    <div style="margin-top:10px;">Đang tải các suất chiếu...</div>
+  </div>
+
+  <div class="empty-state" style="margin-top:16px;" ng-if="!vm.loadingShowtimes && vm.visibleShowtimes.length === 0">
+    Phim này hiện chưa có suất chiếu khả dụng.
+  </div>
+
+  <div class="showtime-grid" ng-if="!vm.loadingShowtimes && vm.visibleShowtimes.length > 0">
+    <button type="button"
+            class="showtime-card"
+            style="text-align:left;"
+            ng-repeat="s in vm.visibleShowtimes track by s.id"
+            ng-click="vm.goBooking(s)">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="showtime-time mono">{{ s.startTime | vnTime }}</span>
+        <span class="status-pill status-{{ s.status }}">{{ s.status }}</span>
+      </div>
+      <div class="showtime-date mono">{{ s.startTime | vnDate }} — kết thúc {{ s.endTime | vnTime }}</div>
+      <div class="showtime-room">
+        <span>{{ s.auditoriumName || ('Phòng #' + s.auditoriumId) }}</span>
+        <strong class="mono" style="color:var(--text-primary);">{{ s.basePrice | vnd }}</strong>
+      </div>
+    </button>
+  </div>
+</section>

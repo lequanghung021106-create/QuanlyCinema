@@ -1,0 +1,40 @@
+<section class="auth-shell">
+  <div class="surface-card">
+    <div class="page-kicker">Tài khoản khách hàng</div>
+    <h1 class="page-title" style="font-size:1.6rem;">Đăng Ký Thành Viên</h1>
+    <p class="page-subtitle" style="margin-bottom:20px;">
+      Tài khoản đăng ký mới được gán mặc định vai trò <strong>Customer (RoleId = 4)</strong> để đặt vé, đổi ghế, hoàn vé và tải PDF.
+    </p>
+
+    <div class="alert-box alert-error" ng-if="vm.error">{{ vm.error }}</div>
+
+    <form ng-submit="vm.submitRegister()" class="form-grid">
+      <div class="form-field full">
+        <label class="form-label">Họ và tên</label>
+        <input type="text" class="form-control" ng-model="vm.registerForm.fullName" placeholder="Nguyễn Văn A" required />
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" ng-model="vm.registerForm.email" placeholder="khachhang@gmail.com" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Số điện thoại</label>
+        <input type="text" class="form-control mono" ng-model="vm.registerForm.phone" placeholder="0912345678" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" class="form-control" ng-model="vm.registerForm.password" placeholder="Tối thiểu 6 ký tự" required />
+      </div>
+      <div class="form-field full" style="margin-top:4px;">
+        <button type="submit" class="btn btn-primary btn-lg btn-block" ng-disabled="vm.busy">
+          <span class="spinner" ng-if="vm.busy"></span>
+          <span>{{ vm.busy ? 'Đang tạo tài khoản...' : 'Tạo Tài Khoản Customer' }}</span>
+        </button>
+      </div>
+    </form>
+
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text-muted);">
+      Đã có tài khoản? <a href="#!/login" style="color:var(--accent-gold-bright);font-weight:600;">Đăng nhập ngay</a>
+    </div>
+  </div>
+</section>

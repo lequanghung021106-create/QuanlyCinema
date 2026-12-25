@@ -1,0 +1,114 @@
+<div class="page-header">
+  <div>
+    <div class="page-kicker">Phân tích vận hành &middot; Admin &amp; Manager</div>
+    <h1 class="page-title">Báo Cáo Doanh Thu &amp; Tỷ Lệ Lấp Đầy</h1>
+    <p class="page-subtitle">
+      Tổng hợp từ View <code>vw_RevenueByMovie</code> và <code>vw_RevenueByShowtime</code> (cache 60s), hỗ trợ xuất báo cáo 2-sheet chuẩn Excel <code>.xlsx</code> (EPPlus).
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button type="button" class="btn btn-secondary" ng-click="vm.load()">Làm mới</button>
+    <button type="button" class="btn btn-gold" ng-disabled="vm.exporting" ng-click="vm.exportExcel()">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      {{ vm.exporting ? 'Đang tạo file .xlsx...' : 'Xuất Báo Cáo Excel (.xlsx)' }}
+    </button>
+  </div>
+</div>
+
+<!-- KPI GRID -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Tổng Doanh Thu</div>
+    <div class="kpi-value mono" style="color:var(--accent-gold-bright);">{{ vm.kpi.totalRevenue | vnd }}</div>
+    <div class="kpi-sub">Vé đã thanh toán &amp; check-in</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Tổng Số Vé Bán</div>
+    <div class="kpi-value mono">{{ vm.kpi.totalTickets | number }}</div>
+    <div class="kpi-sub">Trên toàn bộ hệ thống</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Số Phim Có Doanh Thu</div>
+    <div class="kpi-value mono">{{ vm.kpi.movieCount }}</div>
+    <div class="kpi-sub">Dữ liệu từ vw_RevenueByMovie</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Lấp Đầy Trung Bình</div>
+    <div class="kpi-value mono" style="color:var(--status-success);">{{ vm.kpi.avgOccupancy }}%</div>
+    <div class="kpi-sub">Theo {{ vm.byShowtime.length }} suất chiếu</div>
+  </div>
+</div>
+
+<!-- CHART.JS CARD -->
+<section class="surface-card" style="margin-bottom:24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h2 style="margin:0;font-size:1.1rem;">Biểu Đồ Doanh Thu &amp; Lượng Vé Theo Phim (Top 12)</h2>
+    <span style="font-size:12px;color:var(--text-muted);">Chart.js &middot; Trục trái: Doanh thu (triệu VNĐ) &middot; Trục phải: Số vé</span>
+  </div>
+  <div class="chart-box">
+    <canvas id="revenueMovieChart"></canvas>
+  </div>
+</section>
+
+<!-- TABLE TABS -->
+<div class="pill-tabs">
+  <button type="button" class="pill-tab" ng-class="{ active: vm.activeTab === 'movies' }" ng-click="vm.activeTab = 'movies'">
+    Doanh thu theo phim ({{ vm.byMovie.length }})
+  </button>
+  <button type="button" class="pill-tab" ng-class="{ active: vm.activeTab === 'showtimes' }" ng-click="vm.activeTab = 'showtimes'">
+    Doanh thu theo suất chiếu ({{ vm.byShowtime.length }})
+  </button>
+</div>
+
+<!-- TABLE 1: BY MOVIE -->
+<div class="table-wrap" ng-if="vm.activeTab === 'movies'">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Mã Phim</th>
+        <th>Tên Phim</th>
+        <th style="text-align:right;">Số Vé Đã Bán</th>
+        <th style="text-align:right;">Tổng Doanh Thu (VNĐ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="m in vm.byMovie track by m.movieId">
+        <td class="mono">{{ m.movieId }}</td>
+        <td><strong>{{ m.title }}</strong></td>
+        <td class="mono" style="text-align:right;">{{ m.totalTicketsSold | number }}</td>
+        <td class="mono" style="text-align:right;color:var(--accent-gold-bright);font-weight:700;">{{ m.totalRevenue | vnd }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- TABLE 2: BY SHOWTIME -->
+<div class="table-wrap" ng-if="vm.activeTab === 'showtimes'">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Suất</th>
+        <th>Phim</th>
+        <th>Phòng</th>
+        <th>Giờ Chiếu</th>
+        <th style="text-align:right;">Giá Gốc</th>
+        <th style="text-align:right;">Vé / Sức Chứa</th>
+        <th style="text-align:right;">Doanh Thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="s in vm.byShowtime | limitTo:80 track by s.showtimeId">
+        <td class="mono">#{{ s.showtimeId }}</td>
+        <td><strong>{{ s.movieTitle }}</strong></td>
+        <td>{{ s.auditorium }}</td>
+        <td class="mono" style="font-size:12px;">{{ s.startTime | vnDateTime }}</td>
+        <td class="mono" style="text-align:right;">{{ s.basePrice | vnd }}</td>
+        <td class="mono" style="text-align:right;">
+          {{ s.totalTicketsSold }} / {{ s.capacity }}
+          <span style="color:var(--status-success);font-size:11px;">({{ vm.occupancyPercent(s) }}%)</span>
+        </td>
+        <td class="mono" style="text-align:right;color:var(--accent-gold-bright);font-weight:700;">{{ s.totalRevenue | vnd }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

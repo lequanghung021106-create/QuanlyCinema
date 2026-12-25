@@ -1,0 +1,60 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: cinema-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Cinema@2026!}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - "./Cinema Booking.sql:/docker-entrypoint-initdb.d/Cinema Booking.sql:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - cinema_net
+
+  apicinema:
+    build:
+      context: .
+      dockerfile: CinemaBooking/Dockerfile
+    container_name: cinema-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=QuanLyCinema;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Cinema@2026!};TrustServerCertificate=True;Encrypt=False;"
+    ports:
+      - "8080:8080"
+    networks:
+      - cinema_net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Cinema.Gateway.Admin/Dockerfile
+    container_name: cinema-gateway
+    depends_on:
+      - apicinema
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+    ports:
+      - "8081:8080"
+    networks:
+      - cinema_net
+
+volumes:
+  sqlserver_data:
+
+networks:
+  cinema_net:
+    driver: bridge
